@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Portal de Búsqueda Ejecutiva | Finanzas Senior & FP&A (Panamá y México)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #0f172a 0%, #090d16 55%, #05070c 100%);
+      color: #f1f5f9;
+    }
+    .card-panel {
+      background: linear-gradient(155deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .card-panel:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Encabezado ejecutivo -->
+  <header class="sticky top-0 z-40 bg-[#090d16]/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-black text-white text-sm shadow-lg">
+          EXEC
+        </div>
+        <div>
+          <h1 class="font-black text-lg sm:text-xl text-white tracking-tight">Panel Personal de Búsqueda Ejecutiva</h1>
+          <p class="text-xs text-slate-400">88 Vacantes Verificadas (43 Panamá · 45 México) · Enlaces visibles y editables</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button id="btnExportarCSV" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700 transition">
+          ⬇ Exportar Seguimiento (.csv)
+        </button>
+        <button id="btnResetEstado" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800/70 hover:bg-red-950/70 text-slate-300 hover:text-red-200 font-semibold border border-slate-700 transition">
+          Reiniciar Estados
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+    <!-- KPIs de seguimiento personal -->
+    <section class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div class="card-panel rounded-2xl p-4">
+        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Total Mostradas</span>
+        <p id="kpiTotal" class="text-2xl font-black text-white mt-1">88</p>
+      </div>
+      <div class="card-panel rounded-2xl p-4">
+        <span class="text-[11px] uppercase tracking-wider text-sky-400 font-bold">⭐ Prioritarias</span>
+        <p id="kpiFavoritas" class="text-2xl font-black text-sky-300 mt-1">0</p>
+      </div>
+      <div class="card-panel rounded-2xl p-4">
+        <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">📤 Aplicadas</span>
+        <p id="kpiAplicadas" class="text-2xl font-black text-amber-300 mt-1">0</p>
+      </div>
+      <div class="card-panel rounded-2xl p-4">
+        <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">🤝 Entrevistas</span>
+        <p id="kpiEntrevistas" class="text-2xl font-black text-emerald-300 mt-1">0</p>
+      </div>
+      <div class="card-panel rounded-2xl p-4 col-span-2 sm:col-span-1">
+        <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-bold">Con Banda Salarial</span>
+        <p id="kpiConSalario" class="text-2xl font-black text-indigo-300 mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- Aviso sobre enlaces -->
+    <div class="rounded-2xl bg-sky-950/45 border border-sky-700/40 px-4 py-3 text-xs text-sky-100/90 flex flex-wrap items-center justify-between gap-2">
+      <span>
+        💡 <strong>Nota sobre enlaces:</strong> El archivo original no incluía las URLs internas, por lo que cada tarjeta muestra ahora el <strong>enlace visible de búsqueda directa en el portal</strong> + un respaldo en <strong>Google</strong> y un campo para <strong>pegar y guardar el link exacto</strong> si ya lo tienes abierto.
+      </span>
+    </div>
+
+    <!-- Barra de filtros y búsqueda -->
+    <section class="card-panel rounded-2xl p-4 space-y-3">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
+        <div class="lg:col-span-2">
+          <label for="buscador" class="block text-slate-400 font-semibold mb-1">Buscar puesto, empresa o palabra clave</label>
+          <input id="buscador" type="text" placeholder="Ej. FP&A, CFO, SAP, ZBB, Controller, Cervecería..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-500" />
+        </div>
+
+        <div>
+          <label for="filtroPais" class="block text-slate-400 font-semibold mb-1">País</label>
+          <select id="filtroPais" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white">
+            <option value="TODOS">Todos (88)</option>
+            <option value="Panamá">Panamá (43)</option>
+            <option value="México">México (45)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filtroModalidad" class="block text-slate-400 font-semibold mb-1">Modalidad</label>
+          <select id="filtroModalidad" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white">
+            <option value="TODOS">Todas</option>
+            <option value="Remoto">Remoto</option>
+            <option value="Presencial">Presencial</option>
+            <option value="Híbrido">Híbrido</option>
+            <option value="No indicado">No indicado</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filtroNivel" class="block text-slate-400 font-semibold mb-1">Nivel / Rol</label>
+          <select id="filtroNivel" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white">
+            <option value="TODOS">Todos los niveles</option>
+            <option value="CFO">CFO / VP / Socio</option>
+            <option value="DIRECTOR">Director / Head</option>
+            <option value="MANAGER">Manager / Gerente / Controller</option>
+            <option value="FPA">Solo FP&A / Presupuesto / ZBB</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filtroEstadoPersonal" class="block text-slate-400 font-semibold mb-1">Mi Seguimiento</label>
+          <select id="filtroEstadoPersonal" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white">
+            <option value="TODOS">Todos los estados</option>
+            <option value="FAVORITA">⭐ Solo Prioritarias</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Aplicada">Aplicada</option>
+            <option value="Entrevista">En Entrevista</option>
+            <option value="Descartada">Descartada</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-400">
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+          <input id="soloConSalario" type="checkbox" class="rounded bg-slate-900 border-slate-700 text-sky-500" />
+          <span>Mostrar solo vacantes con banda salarial publicada</span>
+        </label>
+        <span id="contadorResultados" class="font-semibold text-slate-300">Mostrando 88 de 88 vacantes</span>
+      </div>
+    </section>
+
+    <!-- Grid de tarjetas de vacantes -->
+    <section id="gridVacantes" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+  </main>
+
+  <footer class="border-t border-slate-800 bg-[#070a12] py-5 px-4 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Base de datos personal de búsqueda ejecutiva · Enlaces, estados y notas guardados en tu navegador.</span>
+      <span>Fuentes: LinkedIn, Konzerta, Michael Page, Indeed, Wellfound, We Work Remotely, Glassdoor, ATS corporativos.</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const VACANTES = [{"id": "PA-01", "pais": "Panamá", "empresa": "Blacksmith Agency", "puesto": "Chief Financial Officer (Remote, Panama City)", "plataforma": "LinkedIn Jobs", "ubicacion": "Panama City / Remoto LATAM o Sudáfrica", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Executive / CFO", "estado": "Publicado hace 2 semanas; activo", "relevancia": "Oportunidad CFO end-to-end: cierre, caja, AP/AR, controles, FP&A, forecasts y people operations. Confirmar contratación efectiva desde Panamá."}, {"id": "PA-02", "pais": "Panamá", "empresa": "Blacksmith Agency", "puesto": "Director of Finance and Operations (Remote, Panama City)", "plataforma": "LinkedIn Jobs", "ubicacion": "Panama City / Remoto LATAM o Sudáfrica", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Director", "estado": "Publicado hace 1 semana; activo", "relevancia": "Lidera cierre, tesorería, AP/AR, controles y FP&A con reporte directo a ownership."}, {"id": "PA-03", "pais": "Panamá", "empresa": "Blacksmith Agency", "puesto": "Finance and Operations Manager (Remote, Panama City)", "plataforma": "LinkedIn Jobs", "ubicacion": "Panama City / Remoto LATAM o Sudáfrica", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Manager", "estado": "Publicado hace 1 día; activo", "relevancia": "Encaja con gestión integral de finanzas y operaciones, cierre mensual, cash y modelos de margen/flujo."}, {"id": "PA-04", "pais": "Panamá", "empresa": "Blacksmith Agency", "puesto": "Director of Finance (Remote, Panama City)", "plataforma": "LinkedIn Jobs", "ubicacion": "Panama City / Remoto LATAM o Sudáfrica", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Director", "estado": "Accesible / activo", "relevancia": "Responsabilidad end-to-end de libros, cierre, caja, AP/AR, controles y FP&A; reporta a ownership."}, {"id": "PA-05", "pais": "Panamá", "empresa": "Blacksmith Agency", "puesto": "Head of Finance (Remote, Panama City)", "plataforma": "LinkedIn Jobs", "ubicacion": "Panama City / Remoto LATAM o Sudáfrica", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Mid-Senior / Head", "estado": "Publicado hace 3 semanas; activo", "relevancia": "Rol de liderazgo financiero y FP&A; la modalidad acepta candidatos en Latinoamérica."}, {"id": "PA-06", "pais": "Panamá", "empresa": "Persona", "puesto": "FP&A & Financial System Manager (Work From Home)", "plataforma": "LinkedIn Jobs", "ubicacion": "Latinoamérica", "modalidad": "Remoto", "salario": "Best salaries in the industry", "seniority": "Manager (5+ años)", "estado": "Anuncio activo", "relevancia": "Presupuestos, escenarios, cash-flow models, KPIs y reporting ejecutivo; buena opción para FP&A regional."}, {"id": "PA-07", "pais": "Panamá", "empresa": "Organización energética (Platino Global)", "puesto": "Chief Financial Officer (CFO) / Director Financiero", "plataforma": "Platino Global / Hiring Room", "ubicacion": "Panama City", "modalidad": "Presencial", "salario": "Salario no publicado", "seniority": "Alta Gerencia / CFO", "estado": "Página activa", "relevancia": "Alcance integral sobre contabilidad, tesorería, deuda, impuestos, presupuesto y alta dirección; exige 10+ años y 8 liderando equipos."}, {"id": "PA-08", "pais": "Panamá", "empresa": "LA CASA DEL MEDICO / HORACIO ICAZA Y CIA S.A.", "puesto": "Chief Financial Officer", "plataforma": "Konzerta", "ubicacion": "Panamá", "modalidad": "Presencial", "salario": "Salario no publicado", "seniority": "Alta Gerencia / Dirección", "estado": "Publicado 02/11/2026; activo", "relevancia": "CFO con tesorería, liquidez, FP&A, capital de trabajo, banca y riesgo; requiere 8–10 años y liderazgo."}, {"id": "PA-09", "pais": "Panamá", "empresa": "La Casa del Médico Oficial", "puesto": "Chief Financial Officer", "plataforma": "LinkedIn Jobs", "ubicacion": "Panama City", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Director / CFO", "estado": "Publicado hace 3 semanas; activo", "relevancia": "Dirección de tesorería, financiamiento, planificación, crédito/cobranza y riesgos."}, {"id": "PA-10", "pais": "Panamá", "empresa": "Dreams Playa Bonita Panama", "puesto": "Director of Finance", "plataforma": "LinkedIn Jobs", "ubicacion": "Arraiján District, Panama Oeste", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Executive / Director", "estado": "Publicado hace 3 días; activo", "relevancia": "Dirección financiera hotelera: presupuestos, pronósticos, cierres, controles y auditorías."}, {"id": "PA-11", "pais": "Panamá", "empresa": "Hyatt", "puesto": "Director de Finanzas", "plataforma": "LinkedIn Jobs", "ubicacion": "Panama Oeste", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Director", "estado": "Publicado hace 1 semana; Actively Hiring", "relevancia": "Liderazgo financiero hotelero, rentabilidad, planificación y equipos."}, {"id": "PA-12", "pais": "Panamá", "empresa": "IXComercio", "puesto": "Director Regional de Finanzas", "plataforma": "LinkedIn Jobs", "ubicacion": "Panamá", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Director", "estado": "Publicado hace 6 días; activo", "relevancia": "Dirección regional multipaís: tesorería, liquidez, capital de trabajo, controles y transformación."}, {"id": "PA-13", "pais": "Panamá", "empresa": "Confidencial", "puesto": "Gerente de Auditoría Externa", "plataforma": "Konzerta", "ubicacion": "Panama City", "modalidad": "Presencial", "salario": "Salario no publicado", "seniority": "Gerencia", "estado": "Publicado 12/11/2026; activo", "relevancia": "Lidera auditorías, NIIF/NIAs, controles internos y equipos."}, {"id": "PA-14", "pais": "Panamá", "empresa": "Confidencial", "puesto": "Gerente de Presupuesto y Costos", "plataforma": "Konzerta", "ubicacion": "Ciudad de Panamá", "modalidad": "Presencial", "salario": "Salario no publicado", "seniority": "Gerencia", "estado": "Publicado 16/11/2026; activo", "relevancia": "Planeación financiera, control presupuestario, costos y rentabilidad; exige 3–5 años gerenciales."}, {"id": "PA-15", "pais": "Panamá", "empresa": "Confidencial", "puesto": "Gerente de Contabilidad", "plataforma": "Konzerta", "ubicacion": "Ciudad de Panamá, Paitilla", "modalidad": "Presencial", "salario": "Salario no publicado", "seniority": "Gerencia", "estado": "Publicado 24/10/2026; activo", "relevancia": "Lidera contabilidad, estados financieros, presupuestos, proyecciones, controles y equipo."}, {"id": "PA-16", "pais": "Panamá", "empresa": "Confidencial", "puesto": "Gerente de Presupuesto y Costo / CPA", "plataforma": "Konzerta", "ubicacion": "Panamá", "modalidad": "Presencial", "salario": "Salario no publicado", "seniority": "Gerencia", "estado": "Publicado 10/10/2026; activo", "relevancia": "Control financiero y rentabilidad en consumo masivo/producción; útil para perfiles CPA/Controller."}, {"id": "PA-17", "pais": "Panamá", "empresa": "Confidencial", "puesto": "GERENTE DE CONTABILIDAD (SAP/Docuware)", "plataforma": "Konzerta", "ubicacion": "Ciudad de Panamá", "modalidad": "Presencial", "salario": "Salario no publicado", "seniority": "Gerencia", "estado": "Publicado 06/10/2026; activo", "relevancia": "Estados consolidados, tesorería, auditoría, SAP/Docuware y transformación."}, {"id": "PA-18", "pais": "Panamá", "empresa": "Grupo Roble de Panamá", "puesto": "Contralor Administrativo y Financiero", "plataforma": "Konzerta", "ubicacion": "Ciudad de Panamá", "modalidad": "Presencial", "salario": "Salario no publicado", "seniority": "Controller / Jefe", "estado": "Publicado 11/11/2026; activo", "relevancia": "Control financiero, auditoría, presupuestos, riesgo, cumplimiento y reportes a alta dirección."}, {"id": "PA-19", "pais": "Panamá", "empresa": "Confidencial", "puesto": "Gerente de Cobros", "plataforma": "Konzerta", "ubicacion": "Ciudad de Panamá", "modalidad": "Presencial", "salario": "Salario no publicado", "seniority": "Gerencia", "estado": "Actualizado hace 10 días; activo", "relevancia": "Liderazgo de cartera, cobros y reportes de desempeño; relevante para banca/finanzas."}, {"id": "PA-20", "pais": "Panamá", "empresa": "Confidencial", "puesto": "GERENTE DE CONTABILIDAD", "plataforma": "Konzerta", "ubicacion": "Ciudad de Panamá", "modalidad": "Presencial", "salario": "Salario no publicado", "seniority": "Gerencia", "estado": "Actualizado >15 días", "relevancia": "Finanzas/contabilidad, estados auditados, impuestos y decisiones financieras; confirmar vigencia."}, {"id": "PA-21", "pais": "Panamá", "empresa": "Firma internacional confidencial", "puesto": "Director, Financial Services Risk Advisory - Central America", "plataforma": "Michael Page Panamá", "ubicacion": "Panama", "modalidad": "No indicado", "salario": "Paquete competitivo e incentivos", "seniority": "Director", "estado": "Actualizado 25/11/2026; activo", "relevancia": "Liderazgo regional de servicios financieros, riesgos, controles, bancos/aseguradoras y desarrollo de negocio."}, {"id": "PA-22", "pais": "Panamá", "empresa": "Organización financiera confidencial", "puesto": "Gerente de Auditoría (Banca Panamá)", "plataforma": "Michael Page Panamá", "ubicacion": "Panama", "modalidad": "No indicado", "salario": "USD 5,500 - 6,000 / mes", "seniority": "Gerente", "estado": "Permanente; Apply activo", "relevancia": "Banda salarial verificable; auditoría interna, Junta, Comité de Auditoría y Alta Dirección."}, {"id": "PA-23", "pais": "Panamá", "empresa": "Firma de auditoría/impuestos confidencial", "puesto": "Gerente de Taxes - Panamá", "plataforma": "Michael Page Panamá", "ubicacion": "Panama City", "modalidad": "Híbrido", "salario": "Bonificación anual por desempeño", "seniority": "Gerente", "estado": "Permanente; Apply activo", "relevancia": "Consultoría tributaria, planificación fiscal, reorganizaciones, M&A y clientes multinacionales."}, {"id": "PA-24", "pais": "Panamá", "empresa": "Firma de auditoría/impuestos confidencial", "puesto": "Gerente de Precios de Transferencia - Panamá", "plataforma": "Michael Page Panamá", "ubicacion": "Panama City", "modalidad": "Híbrido", "salario": "Bonificación anual por desempeño", "seniority": "Gerente", "estado": "Permanente; Apply activo", "relevancia": "Lidera precios de transferencia, análisis económicos, planificación y equipo."}, {"id": "PA-25", "pais": "Panamá", "empresa": "Firma de servicios profesionales confidencial", "puesto": "Socio de Auditoría", "plataforma": "Michael Page Panamá", "ubicacion": "Panama City", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Socio / Ejecutivo", "estado": "Permanente; Apply activo", "relevancia": "Rol ejecutivo con cartera, rentabilidad, presupuesto, crecimiento comercial y relación con C-level/juntas."}, {"id": "PA-26", "pais": "Panamá", "empresa": "Empresa regional confidencial", "puesto": "Analista Financiero Regional (Presencial en Colón)", "plataforma": "Michael Page Panamá", "ubicacion": "Colón / Panama City", "modalidad": "Presencial", "salario": "Paquete competitivo", "seniority": "Senior FP&A", "estado": "Permanente; Apply activo", "relevancia": "Presupuesto, forecast, estados financieros, KPIs, caja y controles."}, {"id": "PA-27", "pais": "Panamá", "empresa": "Cervecería Nacional, S. de R.L.", "puesto": "Financial Planning and Performance Manager", "plataforma": "LinkedIn Jobs", "ubicacion": "Panama City, Costa del Este", "modalidad": "Presencial", "salario": "Salario no publicado", "seniority": "Manager / Ejecutivo", "relevancia": "FP&A, presupuesto ZBB, control de gastos fijos, desviaciones y reporting a alta dirección."}, {"id": "PA-28", "pais": "Panamá", "empresa": "Pandora", "puesto": "Senior Manager, Financial Planning & Analysis", "plataforma": "LinkedIn Jobs", "ubicacion": "Panama City", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Senior Manager (8+ años)", "relevancia": "FP&A regional/cluster, planificación, P&L y balance sheet."}, {"id": "PA-29", "pais": "Panamá", "empresa": "Grupo Dökka", "puesto": "Gerente Financiero - Panamá", "plataforma": "LinkedIn Jobs", "ubicacion": "Panama City", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Gerente", "relevancia": "Finanzas integral, presupuestos, proyecciones, flujo, capital de trabajo y cumplimiento fiscal."}, {"id": "PA-30", "pais": "Panamá", "empresa": "Formulated Automation", "puesto": "Accounting Manager / Controller", "plataforma": "LinkedIn Jobs", "ubicacion": "Panamá", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Manager / Controller", "relevancia": "Opción de contabilidad y control financiero."}, {"id": "PA-31", "pais": "Panamá", "empresa": "BAC", "puesto": "Director/a de Finanzas", "plataforma": "LinkedIn Jobs", "ubicacion": "Panamá", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Director", "relevancia": "Dirección financiera en banca; abrir y confirmar modalidad y vigencia."}, {"id": "PA-32", "pais": "Panamá", "empresa": "Acino", "puesto": "Finance Director", "plataforma": "LinkedIn Jobs", "ubicacion": "Panamá", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Director", "relevancia": "Dirección financiera en sector farmacéutico."}, {"id": "PA-33", "pais": "Panamá", "empresa": "adidas", "puesto": "Manager FP&A Controller", "plataforma": "LinkedIn Jobs", "ubicacion": "Panamá", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Manager", "relevancia": "FP&A/controlling, Excel avanzado y partnering comercial."}, {"id": "PA-34", "pais": "Panamá", "empresa": "Gamma Recruitment / empresa confidencial", "puesto": "Finance Controller", "plataforma": "LinkedIn Jobs", "ubicacion": "Panamá", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Controller (7–10 años)", "relevancia": "Control financiero senior; licenciatura y experiencia de 7–10 años."}, {"id": "PA-35", "pais": "Panamá", "empresa": "KrediYA People", "puesto": "Gerente de Operaciones Auto Finance", "plataforma": "Indeed", "ubicacion": "Panamá", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Gerente", "relevancia": "Participación desde el nacimiento de una financiera de Auto Finance."}, {"id": "PA-36", "pais": "Panamá", "empresa": "Maviwork Inc.", "puesto": "Senior FP&A Lead: Strategic Planning & Fundraising (Remote)", "plataforma": "JobLeads", "ubicacion": "Remoto desde Panamá", "modalidad": "Remoto", "salario": "USD 150,000 - 210,000 / año", "seniority": "Senior Manager / Lead", "relevancia": "Operating model, cash runway, escenarios, board materials y fundraising."}, {"id": "PA-37", "pais": "Panamá", "empresa": "Aleph", "puesto": "Engagement Manager, Private Equity", "plataforma": "Wellfound", "ubicacion": "Américas / LATAM", "modalidad": "Remoto", "salario": "USD 72k - 176k / año", "seniority": "Manager", "relevancia": "Reporting, budgeting y headcount planning para equipos financieros PE-backed."}, {"id": "PA-38", "pais": "Panamá", "empresa": "Aleph", "puesto": "Manager, CX (Implementación FP&A)", "plataforma": "Wellfound", "ubicacion": "Américas / LATAM", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Manager", "relevancia": "Lidera Engagement Managers e implementaciones de plataforma FP&A para CFOs/controllers."}, {"id": "PA-39", "pais": "Panamá", "empresa": "Affirm", "puesto": "Affirm Bank Strategic Finance Lead", "plataforma": "We Work Remotely", "ubicacion": "Global / Remote U.S.", "modalidad": "Remoto", "salario": "USD 128,000 - 205,000 / año", "seniority": "Lead", "relevancia": "Forecasting, presupuesto, escenarios y stress testing; confirmar elegibilidad Panamá."}, {"id": "PA-40", "pais": "Panamá", "empresa": "Coinbase", "puesto": "Corporate Development Senior Manager", "plataforma": "We Work Remotely", "ubicacion": "Anywhere in the World", "modalidad": "Híbrido / Remoto", "salario": "USD 230,265 - 270,900 / año", "seniority": "Senior Manager", "relevancia": "M&A, due diligence y deal structuring; confirmar elegibilidad para Panamá."}, {"id": "PA-41", "pais": "Panamá", "empresa": "BeyondTrust", "puesto": "Manager, FP&A - Corporate Reporting & Cash", "plataforma": "We Work Remotely", "ubicacion": "Anywhere in the World", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Manager", "relevancia": "Forecast consolidado, cash flow, modelo de tres estados, reporting a Board/ELT y sponsor PE."}, {"id": "PA-42", "pais": "Panamá", "empresa": "PagerDuty", "puesto": "Senior FP&A Manager, GTM", "plataforma": "We Work Remotely", "ubicacion": "Anywhere in the World", "modalidad": "Remoto / Híbrido", "salario": "USD 131,000 - 220,000 / año", "seniority": "Senior Manager", "relevancia": "GTM operating model, ARR/revenue forecasts y planificación; validar ubicación Panamá."}, {"id": "PA-43", "pais": "Panamá", "empresa": "Coinbase", "puesto": "Corporate Accounting Manager", "plataforma": "We Work Remotely", "ubicacion": "Anywhere in the World", "modalidad": "Híbrido / Remoto", "salario": "USD 166,345 - 195,700 / año", "seniority": "Manager", "relevancia": "Cierre multi-entidad, FX, consolidación, SOX, NetSuite y partnership con FP&A/Tax/Treasury."}, {"id": "MX-01", "pais": "México", "empresa": "Authentic Brands Group", "puesto": "Director, FP&A - LATAM", "plataforma": "LinkedIn Jobs", "ubicacion": "Mexico City", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Director", "estado": "Publicado hace 1 día; activo", "relevancia": "FP&A regional, presupuesto, rolling forecast, LRP, escenarios, M&A y construcción de equipo."}, {"id": "MX-02", "pais": "México", "empresa": "Abbott", "puesto": "Business Finance Director – Latin America & Canada (LAC)", "plataforma": "LinkedIn Jobs", "ubicacion": "Mexico City, Tlalpan/Coyoacán", "modalidad": "Presencial", "salario": "Salario no publicado", "seniority": "Executive / Director", "estado": "Publicado hace 2 semanas; activo", "relevancia": "Planeación, forecast, rentabilidad, capital de trabajo y liderazgo regional."}, {"id": "MX-03", "pais": "México", "empresa": "TikTok", "puesto": "Chief Finance Officer (CFO), Mexico - Global Payment", "plataforma": "LinkedIn Jobs", "ubicacion": "Mexico City", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "CFO / Liderazgo Senior", "estado": "Publicado hace 2 semanas; activo", "relevancia": "CFO de entidad mexicana IFPE: capital regulatorio, CNBV/Banxico, tesorería, controles y Consejo."}, {"id": "MX-04", "pais": "México", "empresa": "Panthr", "puesto": "Chief Finance Officer", "plataforma": "LinkedIn Jobs", "ubicacion": "Mexico City", "modalidad": "Híbrido", "salario": "Salario no publicado", "seniority": "Director / CFO", "estado": "Publicado hace 2 meses; activo", "relevancia": "Estrategia financiera, fundraising, inversores, tesorería y cumplimiento multipaís."}, {"id": "MX-05", "pais": "México", "empresa": "ANTEC", "puesto": "Director financiero", "plataforma": "LinkedIn Jobs", "ubicacion": "Área metropolitana de Ciudad de México", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Ejecutivo / Director", "estado": "Publicado 23/11/2026", "relevancia": "Estrategia, presupuesto, tesorería, liquidez, inversiones, riesgos y reporting."}, {"id": "MX-06", "pais": "México", "empresa": "Moderna", "puesto": "Sr. Manager, Finance", "plataforma": "LinkedIn Jobs", "ubicacion": "Mexico City", "modalidad": "Híbrido", "salario": "Salario no publicado", "seniority": "Senior Manager", "estado": "Publicado hace 2 semanas; activo", "relevancia": "Finanzas de filial, representación legal, fiscalidad, tesorería, controles y soporte LATAM."}, {"id": "MX-07", "pais": "México", "empresa": "Ipsen", "puesto": "Head of Finance Mexico", "plataforma": "LinkedIn Jobs", "ubicacion": "Miguel Hidalgo, Mexico City", "modalidad": "Híbrido", "salario": "Salario no publicado", "seniority": "Head of Finance", "estado": "Publicado hace 2 semanas; activo", "relevancia": "Presupuesto, forecast, gobierno financiero, cumplimiento, transformación y equipo."}, {"id": "MX-08", "pais": "México", "empresa": "Amazon", "puesto": "Finance Manager, International Theatrical Finance", "plataforma": "LinkedIn Jobs", "ubicacion": "Mexico City", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Manager", "estado": "Publicado hace 1 mes; activo", "relevancia": "Planeación estratégica, ROI, forecasts, variaciones y reporting territorial."}, {"id": "MX-09", "pais": "México", "empresa": "Walmart de México y Centroamérica", "puesto": "Gerencia de Finanzas (Finance Business Partner – Growth)", "plataforma": "LinkedIn Jobs", "ubicacion": "México", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Ejecutivo / Gerente", "estado": "Reciente; activo", "relevancia": "Business partnering, P&L, CAPEX, AOP/LRP, NPV/IRR/DCF, automatización y BI."}, {"id": "MX-10", "pais": "México", "empresa": "HireLATAM", "puesto": "Remote Director of Finance & Controller (U.S. Multifamily)", "plataforma": "LinkedIn Jobs", "ubicacion": "Latinoamérica / México", "modalidad": "Remoto", "salario": "USD 3,500 - 5,000 / mes", "seniority": "Director / Controller", "estado": "Publicado hace 2 días; activo", "relevancia": "Reporting a inversores, FP&A de portafolio, cash forecast y adquisiciones."}, {"id": "MX-11", "pais": "México", "empresa": "albo", "puesto": "Financial Controller", "plataforma": "LinkedIn Jobs", "ubicacion": "CDMX", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Controller (10+ años)", "estado": "Publicado hace 1 semana; activo", "relevancia": "Reporta al CFO y lidera Accounting & Tax/FP&A, consolidación IFRS, CNBV/Banxico y auditoría."}, {"id": "MX-12", "pais": "México", "empresa": "McCormick & Company", "puesto": "Finance Sr. Manager, LATAM Supply Chain", "plataforma": "LinkedIn Jobs", "ubicacion": "Cuajimalpa / Interlomas", "modalidad": "Híbrido", "salario": "Salario no publicado", "seniority": "Senior Manager", "estado": "Publicado hace 2 semanas; activo", "relevancia": "Supply Chain Finance regional, P&L, capex, costos, controles y equipo de 8."}, {"id": "MX-13", "pais": "México", "empresa": "VG Estudios", "puesto": "DIRECTOR DE FINANZAS CFO (Sector Fintech)", "plataforma": "Indeed", "ubicacion": "Guadalajara, Jalisco", "modalidad": "Presencial", "salario": "MXN 75,000 - 90,000 / mes", "seniority": "Director / CFO", "estado": "Activa", "relevancia": "Fintech/medios de pago/banca, tesorería, fundraising, CNBV/Banxico y Consejo."}, {"id": "MX-14", "pais": "México", "empresa": "HRI Group / Connectingology", "puesto": "Director de Finanzas y Contraloría", "plataforma": "Talent.com", "ubicacion": "Torreón, Coahuila", "modalidad": "No indicado", "salario": "MXN 60,000 - 100,000 netos", "seniority": "Director", "estado": "Accesible", "relevancia": "Dirección de Contraloría, Contabilidad y Tesorería."}, {"id": "MX-15", "pais": "México", "empresa": "Kostik", "puesto": "Directora de Finanzas y Estrategia", "plataforma": "Talent.com", "ubicacion": "Huixquilucan / Roma CDMX", "modalidad": "Híbrido", "salario": "MXN 80,000 - 100,000 / mes", "seniority": "Directora / Head", "estado": "Hace 23 días", "relevancia": "P&L, proyecciones, cash flow, pricing, fiscalidad y ERP."}, {"id": "MX-16", "pais": "México", "empresa": "Powerbell", "puesto": "Director de Finanzas", "plataforma": "Indeed", "ubicacion": "Guadalajara, Jalisco", "modalidad": "Presencial", "salario": "MXN 100,000 - 120,000 / mes", "seniority": "Director", "estado": "Visible", "relevancia": "Financiamiento, inversión, flujo, rentabilidad y gobierno corporativo."}, {"id": "MX-17", "pais": "México", "empresa": "Empresa industrial confidencial", "puesto": "Director de Planeación Financiera y Tecnología", "plataforma": "Michael Page México", "ubicacion": "Monterrey / Escobedo", "modalidad": "No indicado", "salario": "MXN 150,000 - 180,000 / mes", "seniority": "Director", "estado": "Activa", "relevancia": "FP&A de mediano/largo plazo, liquidez, capital de trabajo, CAPEX, Consejo y transformación digital."}, {"id": "MX-18", "pais": "México", "empresa": "Empresa global manufactura confidencial", "puesto": "Finance Director", "plataforma": "Michael Page México", "ubicacion": "Apodaca, Nuevo León", "modalidad": "No indicado", "salario": "MXN 150,000 - 200,000", "seniority": "Finance Director / CFO", "estado": "Activa", "relevancia": "Finanzas, contabilidad, impuestos, tesorería, FP&A y múltiples operaciones."}, {"id": "MX-19", "pais": "México", "empresa": "Empresa confidencial", "puesto": "Head of Finance - Mexico", "plataforma": "Michael Page México", "ubicacion": "Estado de México", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Head / Director", "estado": "Activa; Apply disponible", "relevancia": "Planeación, presupuesto, forecast, contabilidad, impuestos, tesorería y liderazgo."}, {"id": "MX-20", "pais": "México", "empresa": "Empresa de manufactura médica confidencial", "puesto": "Finance Director - Medical Manufacturing", "plataforma": "Michael Page México", "ubicacion": "Tijuana", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Finance Director", "estado": "Activa", "relevancia": "Finanzas de manufactura médica, presupuesto, forecast, caja, cumplimiento y equipo."}, {"id": "MX-21", "pais": "México", "empresa": "Empresa de papel/cartón/empaques", "puesto": "Plant Controller", "plataforma": "Michael Page México", "ubicacion": "Querétaro", "modalidad": "Presencial", "salario": "MXN 64,000 - 66,000 / mes", "seniority": "Controller / Manager", "estado": "Activa; permanente", "relevancia": "Control de planta, costos, inventarios, contabilidad, fiscalidad y caja."}, {"id": "MX-22", "pais": "México", "empresa": "Empresa global de tecnología energética", "puesto": "Finance Manager", "plataforma": "Michael Page México", "ubicacion": "Tlalnepantla", "modalidad": "No indicado", "salario": "MXN 90,000 - 120,000 / mes", "seniority": "Manager", "estado": "Activa", "relevancia": "Contabilidad, reporting, presupuesto, forecast, caja, compliance y stakeholders globales."}, {"id": "MX-23", "pais": "México", "empresa": "Empresa internacional servicios profesionales", "puesto": "Finance Manager", "plataforma": "Michael Page México", "ubicacion": "Ciudad de México", "modalidad": "No indicado", "salario": "MXN 115,000 - 125,000 / mes", "seniority": "Manager", "estado": "Activa", "relevancia": "Operaciones financieras, AR/AP, tesorería, auditoría y transformación; exige inglés avanzado."}, {"id": "MX-24", "pais": "México", "empresa": "Operador logístico confidencial", "puesto": "FP&A Manager", "plataforma": "Robert Walters México", "ubicacion": "Mexico City", "modalidad": "Presencial", "salario": "MXN 60,000 - 80,000 / mes", "seniority": "FP&A Manager", "estado": "Activa; 03/11/2026", "relevancia": "Construye FP&A desde cero: budget, forecast, CAPEX/OPEX, EBITDA, caja y KPIs; reporta al CFO."}, {"id": "MX-25", "pais": "México", "empresa": "Alta Advisors", "puesto": "FP&A Manager (Mexico)", "plataforma": "Glassdoor", "ubicacion": "México", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Manager", "estado": "Visible", "relevancia": "Modelos integrados, presupuestos, rolling forecasts, liquidez y reporting a dirección/Consejo."}, {"id": "MX-26", "pais": "México", "empresa": "Prime Star Transport LLC", "puesto": "Transportation Finance Manager", "plataforma": "Glassdoor", "ubicacion": "México", "modalidad": "Remoto", "salario": "USD 1,800 - 2,500 / semana", "seniority": "Manager", "estado": "Visible", "relevancia": "Budgeting, forecasting, caja, rentabilidad y riesgos al CEO; requiere español/inglés."}, {"id": "MX-27", "pais": "México", "empresa": "Regal Rexnord Corporation", "puesto": "Finance Transformation Manager", "plataforma": "Glassdoor", "ubicacion": "México", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Manager", "estado": "Visible", "relevancia": "Transformación, reporting, forecasting, cost accounting, capital de trabajo y Power BI/ERP."}, {"id": "MX-28", "pais": "México", "empresa": "Atira Hotels / Atira Hospitality", "puesto": "Senior Director of Accounting – Hotel & F&B", "plataforma": "Glassdoor", "ubicacion": "México", "modalidad": "Remoto", "salario": "MXN 70,000 - 100,000 / mes", "seniority": "Senior Director", "estado": "Visible", "relevancia": "Contabilidad hotelera multiunidad, cierres, cash management, controles y forecasting."}, {"id": "MX-29", "pais": "México", "empresa": "Celanese", "puesto": "Manager, General Ledger", "plataforma": "Glassdoor", "ubicacion": "Ciudad de México", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Manager / Controller", "estado": "Accesible", "relevancia": "Contabilidad estatutaria mexicana, auditorías, reportes y US GAAP/local GAAP."}, {"id": "MX-30", "pais": "México", "empresa": "3HR Consultores", "puesto": "Gerente de Administración y Finanzas", "plataforma": "Talent.com", "ubicacion": "Naucalpan, Estado de México", "modalidad": "No indicado", "salario": "MXN 55,000 - 72,000 / mes", "seniority": "Gerente", "estado": "Reciente", "relevancia": "Tesorería, cierres, presupuesto, costos, ERP y soporte a dirección."}, {"id": "MX-31", "pais": "México", "empresa": "New Frontier Immigration Law", "puesto": "Director of Finance", "plataforma": "Remote Rocketship", "ubicacion": "México", "modalidad": "Remoto", "salario": "USD 35k - 38k / año", "seniority": "Director", "estado": "Publicado hace 4 días; abierto", "relevancia": "Cierre, P&L, balance, flujo, cuenta IOLTA y controles; exposición al CFOO."}, {"id": "MX-32", "pais": "México", "empresa": "Paired", "puesto": "Head of Finance", "plataforma": "Remote Rocketship", "ubicacion": "México", "modalidad": "Remoto", "salario": "USD 60k - 120k / año", "seniority": "Head / Lead", "estado": "Publicado 11 nov; abierto", "relevancia": "CAC/LTV, P&L, caja, forecasts semanales, pagos a socios y estrategia; reporta a fundadores."}, {"id": "MX-33", "pais": "México", "empresa": "Blue Coding", "puesto": "VP of Finance", "plataforma": "Remote Rocketship", "ubicacion": "México", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "VP / Executive", "estado": "Abierto", "relevancia": "Private equity inmobiliario, ASC 810, capital calls, covenants, liquidez y reporting a inversores."}, {"id": "MX-34", "pais": "México", "empresa": "Trilogy", "puesto": "Finance Manager", "plataforma": "Crossover", "ubicacion": "México / Worldwide", "modalidad": "Remoto", "salario": "USD 100,000 / año", "seniority": "Manager", "estado": "Vigente; Apply Now", "relevancia": "Lidera operaciones financieras mediante Senior Accountants; exige cualificación contable/Big 4."}, {"id": "MX-35", "pais": "México", "empresa": "Twilio", "puesto": "Senior Manager, Accounting", "plataforma": "FlexJobs / Greenhouse", "ubicacion": "México", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Senior Manager", "estado": "Publicado 14/10/2026; activo", "relevancia": "Controllership PMO, M&A integration, implementaciones globales y mejoras operativas."}, {"id": "MX-36", "pais": "México", "empresa": "Uline", "puesto": "Country Controller", "plataforma": "Uline Careers", "ubicacion": "Monterrey / Apodaca", "modalidad": "Presencial", "salario": "Pay Based on Qualifications", "seniority": "Country Controller (10+ años)", "estado": "Publicado 24/11/2026; activo", "relevancia": "Credit, Collections y Cash Application; exige 10+ años y 7+ de liderazgo."}, {"id": "MX-37", "pais": "México", "empresa": "Uline", "puesto": "Accounting Manager", "plataforma": "Uline Careers", "ubicacion": "Monterrey / Apodaca", "modalidad": "Presencial", "salario": "Pay Based on Qualifications", "seniority": "Manager (10+ años)", "estado": "Publicado 24/11/2026; activo", "relevancia": "Accounting/AP, controles, cierres y auditorías; exige 10+ años y 5+ de liderazgo."}, {"id": "MX-38", "pais": "México", "empresa": "CBRE", "puesto": "Finance Director, Enterprise, México City", "plataforma": "CBRE Careers", "ubicacion": "Polanco, Ciudad de México", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "Director (10+ años)", "estado": "Publicado 06/10/2026; activo", "relevancia": "Presupuesto, forecast, planeación estratégica, caja y equipo; exige bilingüismo."}, {"id": "MX-39", "pais": "México", "empresa": "Symbotic", "puesto": "Regional Controller, Mexico", "plataforma": "Symbotic Careers", "ubicacion": "Mexico City", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Controller", "estado": "Publicado 04/11/2026; activo", "relevancia": "Entidad mexicana, contabilidad estatutaria, US GAAP, compliance y proveedores."}, {"id": "MX-40", "pais": "México", "empresa": "Page Executive", "puesto": "Finance Director", "plataforma": "Page Executive", "ubicacion": "Monterrey", "modalidad": "No indicado", "salario": "Competitive salary and benefits", "seniority": "Director (10+ años)", "estado": "Apply disponible", "relevancia": "Estrategia, presupuesto, FP&A, caja, impuestos, controles y equipo."}, {"id": "MX-41", "pais": "México", "empresa": "Page Executive", "puesto": "Finance Director - Tijuana", "plataforma": "Page Executive", "ubicacion": "Tijuana", "modalidad": "No indicado", "salario": "Competitive salary and benefits", "seniority": "Director", "estado": "Disponible", "relevancia": "Finanzas de planta IMMEX, costing, balance, controles y equipo."}, {"id": "MX-42", "pais": "México", "empresa": "Takeda", "puesto": "FP&A Manager", "plataforma": "Takeda Careers", "ubicacion": "Santa Fe, Ciudad de México", "modalidad": "No indicado", "salario": "Salario no publicado", "seniority": "FP&A Manager", "estado": "Activo (ID R0193305)", "relevancia": "Reporting gerencial, forecast, variaciones, automatización y asesoría a senior leadership."}, {"id": "MX-43", "pais": "México", "empresa": "Hitachi Energy", "puesto": "Plant Finance Controller", "plataforma": "Hitachi Careers", "ubicacion": "Reynosa, Tamaulipas", "modalidad": "Presencial", "salario": "Salario no publicado", "seniority": "Plant Controller", "estado": "Publicado 25/09/2026; activo", "relevancia": "Planning, presupuesto, costing, inventario, CAPEX y cumplimiento IMMEX/VAT/OEA."}, {"id": "MX-44", "pais": "México", "empresa": "albo", "puesto": "Financial Controller (Ficha alterna)", "plataforma": "Jobgether / albo", "ubicacion": "México / CDMX", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Controller (10+ años)", "estado": "30+ días", "relevancia": "Registro adicional del mismo puesto de albo; revisar enlace oficial."}, {"id": "MX-45", "pais": "México", "empresa": "Kennametal", "puesto": "Finance Supervisor", "plataforma": "Remote Rocketship / Kennametal", "ubicacion": "México", "modalidad": "Remoto", "salario": "Salario no publicado", "seniority": "Mid-Senior / Supervisor", "estado": "Publicado 23 oct; abierto", "relevancia": "Compensación/incentivos de ventas, conciliaciones, análisis y dashboards; coordina Finance, Sales, HR e IT."}];
+      const STORAGE_KEY = 'mi_busqueda_ejecutiva_v2';
+
+      let seguimiento = {};
+      try {
+        seguimiento = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch {
+        seguimiento = {};
+      }
+
+      function guardarSeguimiento() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(seguimiento));
+      }
+
+      function getInfoPersonal(id) {
+        return seguimiento[id] || { estado: 'Pendiente', favorita: false, nota: '', customUrl: '' };
+      }
+
+      function limpiarTextoBusqueda(texto) {
+        return texto
+          .replace(/\(Remote[^)]*\)/gi, '')
+          .replace(/\(Work From Home\)/gi, '')
+          .replace(/\(SAP\/Docuware\)/gi, '')
+          .replace(/\(Ficha alterna\)/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function generarUrlsVacante(v, customUrl) {
+        const puestoLimpio = limpiarTextoBusqueda(v.puesto);
+        const empresaLimpia = v.empresa.toLowerCase().includes('confidencial') ? '' : v.empresa;
+        const queryPortal = `${puestoLimpio} ${empresaLimpia}`.trim();
+        const plat = v.plataforma.toLowerCase();
+
+        let portalUrl = '';
+        if (plat.includes('linkedin')) {
+          portalUrl = `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(queryPortal)}&location=${encodeURIComponent(v.pais)}`;
+        } else if (plat.includes('konzerta')) {
+          portalUrl = `https://www.konzerta.com/empleos.html?q=${encodeURIComponent(puestoLimpio)}`;
+        } else if (plat.includes('michael page')) {
+          const dom = v.pais === 'México' ? 'https://www.michaelpage.com.mx' : 'https://www.michaelpage.com.pa';
+          portalUrl = `${dom}/jobs?search=${encodeURIComponent(puestoLimpio)}`;
+        } else if (plat.includes('indeed')) {
+          const dom = v.pais === 'México' ? 'https://mx.indeed.com' : 'https://pa.indeed.com';
+          portalUrl = `${dom}/jobs?q=${encodeURIComponent(queryPortal)}`;
+        } else if (plat.includes('wellfound')) {
+          portalUrl = `https://wellfound.com/jobs?q=${encodeURIComponent(queryPortal)}`;
+        } else if (plat.includes('we work remotely')) {
+          portalUrl = `https://weworkremotely.com/remote-jobs/search?term=${encodeURIComponent(queryPortal)}`;
+        } else if (plat.includes('glassdoor')) {
+          portalUrl = `https://www.glassdoor.com.mx/Empleo/index.htm?sc.keyword=${encodeURIComponent(queryPortal)}`;
+        } else if (plat.includes('talent.com')) {
+          portalUrl = `https://mx.talent.com/jobs?k=${encodeURIComponent(queryPortal)}`;
+        } else if (plat.includes('robert walters')) {
+          portalUrl = `https://www.robertwalters.com.mx/jobs.html?q=${encodeURIComponent(puestoLimpio)}`;
+        } else if (plat.includes('page executive')) {
+          portalUrl = `https://www.pageexecutive.com/jobs?search=${encodeURIComponent(puestoLimpio)}`;
+        } else if (plat.includes('remote rocketship')) {
+          portalUrl = `https://www.remoterocketship.com/jobs?q=${encodeURIComponent(queryPortal)}`;
+        } else if (plat.includes('crossover')) {
+          portalUrl = `https://www.crossover.com/jobs?q=${encodeURIComponent(puestoLimpio)}`;
+        } else if (plat.includes('uline')) {
+          portalUrl = `https://www.uline.mx/Corporate/About_Jobs?keywords=${encodeURIComponent(puestoLimpio)}`;
+        } else if (plat.includes('cbre')) {
+          portalUrl = `https://careers.cbre.com/en_US/careers/SearchJobs/${encodeURIComponent(puestoLimpio)}`;
+        } else if (plat.includes('symbotic')) {
+          portalUrl = `https://www.symbotic.com/careers/?search=${encodeURIComponent(puestoLimpio)}`;
+        } else if (plat.includes('takeda')) {
+          portalUrl = `https://jobs.takeda.com/search-jobs/${encodeURIComponent(puestoLimpio)}`;
+        } else if (plat.includes('hitachi')) {
+          portalUrl = `https://www.hitachienergy.com/careers/open-jobs?search=${encodeURIComponent(puestoLimpio)}`;
+        } else {
+          portalUrl = `https://www.google.com/search?q=${encodeURIComponent(queryPortal + ' ' + v.pais + ' ' + v.plataforma)}`;
+        }
+
+        const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(`"${puestoLimpio}" ${empresaLimpia} ${v.pais} ${v.plataforma}`)}`;
+        const activaUrl = (customUrl && customUrl.trim().startsWith('http')) ? customUrl.trim() : portalUrl;
+
+        return { activaUrl, portalUrl, googleUrl };
+      }
+
+      function cumpleNivel(v, nivel) {
+        if (nivel === 'TODOS') return true;
+        const txt = `${v.puesto} ${v.seniority} ${v.relevancia}`.toLowerCase();
+        if (nivel === 'CFO') return txt.includes('cfo') || txt.includes('chief financial') || txt.includes('vp of finance') || txt.includes('socio');
+        if (nivel === 'DIRECTOR') return txt.includes('director') || txt.includes('head of');
+        if (nivel === 'MANAGER') return txt.includes('manager') || txt.includes('gerente') || txt.includes('controller') || txt.includes('contralor') || txt.includes('supervisor');
+        if (nivel === 'FPA') return txt.includes('fp&a') || txt.includes('presupuesto') || txt.includes('zbb') || txt.includes('planeación') || txt.includes('planning');
+        return true;
+      }
+
+      function tieneSalarioReal(v) {
+        const s = v.salario.toLowerCase();
+        return !s.includes('no publicado') && !s.includes('competitive') && !s.includes('best salaries') && !s.includes('qualifications');
+      }
+
+      function actualizarKPIs(filtradas) {
+        document.getElementById('kpiTotal').textContent = filtradas.length;
+        let fav = 0, apl = 0, ent = 0, sal = 0;
+        VACANTES.forEach((v) => {
+          const info = getInfoPersonal(v.id);
+          if (info.favorita) fav++;
+          if (info.estado === 'Aplicada') apl++;
+          if (info.estado === 'Entrevista') ent++;
+          if (tieneSalarioReal(v)) sal++;
+        });
+        document.getElementById('kpiFavoritas').textContent = fav;
+        document.getElementById('kpiAplicadas').textContent = apl;
+        document.getElementById('kpiEntrevistas').textContent = ent;
+        document.getElementById('kpiConSalario').textContent = sal;
+      }
+
+      function render() {
+        const query = document.getElementById('buscador').value.trim().toLowerCase();
+        const pais = document.getElementById('filtroPais').value;
+        const modalidad = document.getElementById('filtroModalidad').value;
+        const nivel = document.getElementById('filtroNivel').value;
+        const estadoPers = document.getElementById('filtroEstadoPersonal').value;
+        const soloSalario = document.getElementById('soloConSalario').checked;
+
+        const filtradas = VACANTES.filter((v) => {
+          const info = getInfoPersonal(v.id);
+          if (pais !== 'TODOS' && v.pais !== pais) return false;
+          if (modalidad !== 'TODOS' && !v.modalidad.toLowerCase().includes(modalidad.toLowerCase())) return false;
+          if (!cumpleNivel(v, nivel)) return false;
+          if (soloSalario && !tieneSalarioReal(v)) return false;
+          if (estadoPers === 'FAVORITA' && !info.favorita) return false;
+          if (estadoPers !== 'TODOS' && estadoPers !== 'FAVORITA' && info.estado !== estadoPers) return false;
+          if (query) {
+            const blob = `${v.id} ${v.empresa} ${v.puesto} ${v.ubicacion} ${v.relevancia} ${v.plataforma} ${info.nota}`.toLowerCase();
+            if (!blob.includes(query)) return false;
+          }
+          return true;
+        });
+
+        actualizarKPIs(filtradas);
+        document.getElementById('contadorResultados').textContent = `Mostrando ${filtradas.length} de ${VACANTES.length} vacantes`;
+
+        const grid = document.getElementById('gridVacantes');
+        if (!filtradas.length) {
+          grid.innerHTML = '<div class="md:col-span-2 xl:col-span-3 card-panel rounded-2xl p-8 text-center text-sm text-slate-400">No se encontraron vacantes con los filtros seleccionados.</div>';
+          return;
+        }
+
+        grid.innerHTML = filtradas.map((v) => {
+          const info = getInfoPersonal(v.id);
+          const urls = generarUrlsVacante(v, info.customUrl);
+
+          const badgePais = v.pais === 'Panamá'
+            ? 'bg-sky-950 text-sky-300 border-sky-700/50'
+            : 'bg-emerald-950 text-emerald-300 border-emerald-700/50';
+
+          const badgeEstadoColors = {
+            'Pendiente': 'bg-slate-800 text-slate-200 border-slate-600',
+            'Aplicada': 'bg-amber-950 text-amber-300 border-amber-600/60',
+            'Entrevista': 'bg-emerald-950 text-emerald-300 border-emerald-600/60',
+            'Descartada': 'bg-rose-950 text-rose-300 border-rose-700/60'
+          };
+
+          const salarioHighlight = tieneSalarioReal(v)
+            ? 'text-emerald-300 font-bold'
+            : 'text-slate-400';
+
+          return `
+            <article class="card-panel rounded-2xl p-5 flex flex-col justify-between gap-4 transition ${info.estado === 'Descartada' ? 'opacity-60' : ''}">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded border ${badgePais}">${v.pais} · ${v.id}</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${v.modalidad}</span>
+                  </div>
+                  <button type="button" data-fav="${v.id}" title="Marcar como prioritaria" class="btn-fav text-lg leading-none px-1.5 py-0.5 rounded hover:bg-slate-800 transition">
+                    ${info.favorita ? '⭐' : '☆'}
+                  </button>
+                </div>
+
+                <div>
+                  <h2 class="font-extrabold text-base text-white leading-snug">${v.puesto}</h2>
+                  <p class="text-xs font-bold text-sky-400 mt-0.5">${v.empresa}</p>
+                </div>
+
+                <div class="text-xs space-y-1 text-slate-300 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                  <div><strong class="text-slate-400">Ubicación:</strong> ${v.ubicacion}</div>
+                  <div><strong class="text-slate-400">Plataforma:</strong> ${v.plataforma} · <span class="text-slate-400">${v.seniority}</span></div>
+                  <div><strong class="text-slate-400">Compensación:</strong> <span class="${salarioHighlight}">${v.salario}</span></div>
+                  <div><strong class="text-slate-400">Estado portal:</strong> <span class="text-slate-400">${v.estado}</span></div>
+                </div>
+
+                <p class="text-xs text-slate-300/90 leading-relaxed">${v.relevancia}</p>
+
+                <!-- Bloque de enlace visible y accionable -->
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 space-y-2 text-[11px]">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-slate-400 uppercase tracking-wider text-[10px]">🔗 Enlace directo / búsqueda:</span>
+                    <button type="button" data-copy="${urls.activaUrl}" class="btn-copy text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 transition">
+                      Copiar URL
+                    </button>
+                  </div>
+                  <a href="${urls.activaUrl}" target="_blank" rel="noopener noreferrer" class="block text-sky-400 hover:text-sky-300 underline break-all font-mono text-[11px] leading-snug">
+                    ${urls.activaUrl}
+                  </a>
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <a href="${urls.activaUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold transition">
+                      Abrir en ${v.plataforma.split('/')[0].trim()} ↗
+                    </a>
+                    <a href="${urls.googleUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700 transition">
+                      Respaldo Google ↗
+                    </a>
+                  </div>
+                  <input type="url" data-url="${v.id}" value="${(info.customUrl || '').replace(/"/g, '&quot;')}" placeholder="Pega aquí la URL exacta si ya la abriste (https://...)..." class="inp-url w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 placeholder:text-slate-500 text-[11px] focus:outline-none focus:border-sky-500" />
+                </div>
+              </div>
+
+              <div class="space-y-2 pt-2 border-t border-slate-800 text-xs">
+                <select data-estado="${v.id}" aria-label="Estado de postulación" class="sel-estado w-full px-2.5 py-2 rounded-xl border font-bold text-xs ${badgeEstadoColors[info.estado] || badgeEstadoColors['Pendiente']}">
+                  <option value="Pendiente" ${info.estado === 'Pendiente' ? 'selected' : ''}>Estado: Pendiente</option>
+                  <option value="Aplicada" ${info.estado === 'Aplicada' ? 'selected' : ''}>📤 Aplicada</option>
+                  <option value="Entrevista" ${info.estado === 'Entrevista' ? 'selected' : ''}>🤝 En Entrevista</option>
+                  <option value="Descartada" ${info.estado === 'Descartada' ? 'selected' : ''}>Descartada</option>
+                </select>
+
+                <input type="text" data-nota="${v.id}" value="${info.nota.replace(/"/g, '&quot;')}" placeholder="Nota personal (ej. contacto, fecha envío, CV adaptado)..." class="inp-nota w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-sky-500" />
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        // Eventos dinámicos
+        grid.querySelectorAll('.btn-fav').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-fav');
+            const actual = getInfoPersonal(id);
+            seguimiento[id] = { ...actual, favorita: !actual.favorita };
+            guardarSeguimiento();
+            render();
+          });
+        });
+
+        grid.querySelectorAll('.sel-estado').forEach((sel) => {
+          sel.addEventListener('change', () => {
+            const id = sel.getAttribute('data-estado');
+            const actual = getInfoPersonal(id);
+            seguimiento[id] = { ...actual, estado: sel.value };
+            guardarSeguimiento();
+            render();
+          });
+        });
+
+        grid.querySelectorAll('.inp-nota').forEach((inp) => {
+          inp.addEventListener('change', () => {
+            const id = inp.getAttribute('data-nota');
+            const actual = getInfoPersonal(id);
+            seguimiento[id] = { ...actual, nota: inp.value.trim() };
+            guardarSeguimiento();
+          });
+        });
+
+        grid.querySelectorAll('.inp-url').forEach((inp) => {
+          inp.addEventListener('change', () => {
+            const id = inp.getAttribute('data-url');
+            const actual = getInfoPersonal(id);
+            seguimiento[id] = { ...actual, customUrl: inp.value.trim() };
+            guardarSeguimiento();
+            render();
+          });
+        });
+
+        grid.querySelectorAll('.btn-copy').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const url = btn.getAttribute('data-copy');
+            try {
+              await navigator.clipboard.writeText(url);
+              const orig = btn.textContent;
+              btn.textContent = '✓ Copiado';
+              setTimeout(() => { btn.textContent = orig; }, 1500);
+            } catch {
+              prompt('Copia este enlace:', url);
+            }
+          });
+        });
+      }
+
+      // Exportar CSV con el seguimiento personal
+      document.getElementById('btnExportarCSV').addEventListener('click', () => {
+        const headers = ['ID', 'Pais', 'Empresa', 'Puesto', 'Plataforma', 'Ubicacion', 'Modalidad', 'Salario', 'Seniority', 'Prioritaria', 'Mi_Estado', 'URL_Guardada', 'Mi_Nota'];
+        const filas = VACANTES.map((v) => {
+          const info = getInfoPersonal(v.id);
+          const urls = generarUrlsVacante(v, info.customUrl);
+          return [
+            v.id, v.pais, v.empresa, v.puesto, v.plataforma, v.ubicacion,
+            v.modalidad, v.salario, v.seniority,
+            info.favorita ? 'SI' : 'NO', info.estado, urls.activaUrl, info.nota
+          ].map((val) => `"${String(val || '').replace(/"/g, '""')}"`).join(',');
+        });
+        const csv = '\uFEFF' + [headers.join(','), ...filas].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Seguimiento_Vacantes_Ejecutivas.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('btnResetEstado').addEventListener('click', () => {
+        if (confirm('¿Seguro que deseas borrar tus estrellas, estados, enlaces personalizados y notas guardadas?')) {
+          seguimiento = {};
+          guardarSeguimiento();
+          render();
+        }
+      });
+
+      ['buscador', 'filtroPais', 'filtroModalidad', 'filtroNivel', 'filtroEstadoPersonal', 'soloConSalario'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', render);
+        document.getElementById(id).addEventListener('change', render);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
