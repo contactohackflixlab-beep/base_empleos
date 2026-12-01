@@ -11,39 +11,40 @@
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top left, #0f172a 0%, #090d16 55%, #05070c 100%);
-      color: #f1f5f9;
+      background: #f8fafc;
+      color: #0f172a;
     }
     .card-panel {
-      background: linear-gradient(155deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.96));
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
     }
     .card-panel:hover {
-      border-color: rgba(56, 189, 248, 0.45);
+      border-color: #38bdf8;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.10);
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Encabezado ejecutivo -->
-  <header class="sticky top-0 z-40 bg-[#090d16]/95 backdrop-blur border-b border-slate-800">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-black text-white text-sm shadow-lg">
           EXEC
         </div>
         <div>
-          <h1 class="font-black text-lg sm:text-xl text-white tracking-tight">Panel Personal de Búsqueda Ejecutiva</h1>
-          <p class="text-xs text-slate-400">52 Vacantes Verificadas al 1 dic 2026 (22 Panamá · 30 México) · Depurado de 88 registros</p>
+          <h1 class="font-black text-lg sm:text-xl text-slate-900 tracking-tight">Panel Personal de Búsqueda Ejecutiva</h1>
+          <p class="text-xs text-slate-600">52 Vacantes Verificadas al 1 dic 2026 (22 Panamá · 30 México) · Depurado de 88 registros</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
-        <button id="btnExportarCSV" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700 transition">
+        <button id="btnExportarCSV" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold border border-slate-300 transition">
           ⬇ Exportar Seguimiento (.csv)
         </button>
-        <button id="btnResetEstado" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800/70 hover:bg-red-950/70 text-slate-300 hover:text-red-200 font-semibold border border-slate-700 transition">
+        <button id="btnResetEstado" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 font-semibold border border-slate-300 hover:border-rose-300 transition">
           Reiniciar Estados
         </button>
       </div>
@@ -54,33 +55,33 @@
     <!-- KPIs de seguimiento personal -->
     <section class="grid grid-cols-2 sm:grid-cols-5 gap-3">
       <div class="card-panel rounded-2xl p-4">
-        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Total Mostradas</span>
-        <p id="kpiTotal" class="text-2xl font-black text-white mt-1">52</p>
+        <span class="text-[11px] uppercase tracking-wider text-slate-600 font-bold">Total Mostradas</span>
+        <p id="kpiTotal" class="text-2xl font-black text-slate-900 mt-1">52</p>
       </div>
       <div class="card-panel rounded-2xl p-4">
-        <span class="text-[11px] uppercase tracking-wider text-sky-400 font-bold">⭐ Prioritarias</span>
-        <p id="kpiFavoritas" class="text-2xl font-black text-sky-300 mt-1">0</p>
+        <span class="text-[11px] uppercase tracking-wider text-sky-700 font-bold">⭐ Prioritarias</span>
+        <p id="kpiFavoritas" class="text-2xl font-black text-sky-600 mt-1">0</p>
       </div>
       <div class="card-panel rounded-2xl p-4">
-        <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">📤 Aplicadas</span>
-        <p id="kpiAplicadas" class="text-2xl font-black text-amber-300 mt-1">0</p>
+        <span class="text-[11px] uppercase tracking-wider text-amber-700 font-bold">📤 Aplicadas</span>
+        <p id="kpiAplicadas" class="text-2xl font-black text-amber-600 mt-1">0</p>
       </div>
       <div class="card-panel rounded-2xl p-4">
-        <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">🤝 Entrevistas</span>
-        <p id="kpiEntrevistas" class="text-2xl font-black text-emerald-300 mt-1">0</p>
+        <span class="text-[11px] uppercase tracking-wider text-emerald-700 font-bold">🤝 Entrevistas</span>
+        <p id="kpiEntrevistas" class="text-2xl font-black text-emerald-600 mt-1">0</p>
       </div>
       <div class="card-panel rounded-2xl p-4 col-span-2 sm:col-span-1">
-        <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-bold">Con Banda Salarial</span>
-        <p id="kpiConSalario" class="text-2xl font-black text-indigo-300 mt-1">0</p>
+        <span class="text-[11px] uppercase tracking-wider text-indigo-700 font-bold">Con Banda Salarial</span>
+        <p id="kpiConSalario" class="text-2xl font-black text-indigo-600 mt-1">0</p>
       </div>
     </section>
 
     <!-- Aviso de actualización y enlaces -->
-    <div class="rounded-2xl bg-sky-950/45 border border-sky-700/40 px-4 py-3 text-xs text-sky-100/90 space-y-1">
+    <div class="rounded-2xl bg-sky-50 border border-sky-200 px-4 py-3 text-xs text-sky-950 space-y-1">
       <div>
         ✅ <strong>Actualización al 1 de diciembre de 2026:</strong> Se consolidaron <strong>52 vacantes únicas activas</strong> (22 Panamá y 30 México) y se retiraron 36 anuncios cerrados, expirados, duplicados o no financieros del inventario anterior.
       </div>
-      <div class="text-sky-200/80">
+      <div class="text-sky-800">
         💡 <strong>Enlaces:</strong> Cada tarjeta incluye búsqueda directa en el portal origen + respaldo en Google y un campo editable para pegar y guardar la URL exacta de la vacante.
       </div>
     </div>
@@ -89,13 +90,13 @@
     <section class="card-panel rounded-2xl p-4 space-y-3">
       <div class="grid sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
         <div class="lg:col-span-2">
-          <label for="buscador" class="block text-slate-400 font-semibold mb-1">Buscar puesto, empresa o palabra clave</label>
-          <input id="buscador" type="text" placeholder="Ej. FP&A, CFO, Pandora, Cerveceria, Salinas, Controller..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-500" />
+          <label for="buscador" class="block text-slate-600 font-semibold mb-1">Buscar puesto, empresa o palabra clave</label>
+          <input id="buscador" type="text" placeholder="Ej. FP&A, CFO, Pandora, Cerveceria, Salinas, Controller..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-500" />
         </div>
 
         <div>
-          <label for="filtroPais" class="block text-slate-400 font-semibold mb-1">País</label>
-          <select id="filtroPais" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white">
+          <label for="filtroPais" class="block text-slate-600 font-semibold mb-1">País</label>
+          <select id="filtroPais" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900">
             <option value="TODOS">Todos (52)</option>
             <option value="Panamá">Panamá (22)</option>
             <option value="México">México (30)</option>
@@ -103,8 +104,8 @@
         </div>
 
         <div>
-          <label for="filtroModalidad" class="block text-slate-400 font-semibold mb-1">Modalidad</label>
-          <select id="filtroModalidad" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white">
+          <label for="filtroModalidad" class="block text-slate-600 font-semibold mb-1">Modalidad</label>
+          <select id="filtroModalidad" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900">
             <option value="TODOS">Todas</option>
             <option value="Remoto">Remoto / Remota</option>
             <option value="Presencial">Presencial</option>
@@ -114,8 +115,8 @@
         </div>
 
         <div>
-          <label for="filtroNivel" class="block text-slate-400 font-semibold mb-1">Nivel / Rol</label>
-          <select id="filtroNivel" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white">
+          <label for="filtroNivel" class="block text-slate-600 font-semibold mb-1">Nivel / Rol</label>
+          <select id="filtroNivel" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900">
             <option value="TODOS">Todos los niveles</option>
             <option value="CFO">CFO / Socio</option>
             <option value="DIRECTOR">Director / Head</option>
@@ -125,8 +126,8 @@
         </div>
 
         <div>
-          <label for="filtroEstadoPersonal" class="block text-slate-400 font-semibold mb-1">Mi Seguimiento</label>
-          <select id="filtroEstadoPersonal" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white">
+          <label for="filtroEstadoPersonal" class="block text-slate-600 font-semibold mb-1">Mi Seguimiento</label>
+          <select id="filtroEstadoPersonal" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900">
             <option value="TODOS">Todos los estados</option>
             <option value="FAVORITA">⭐ Solo Prioritarias</option>
             <option value="Pendiente">Pendiente</option>
@@ -137,12 +138,12 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-400">
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-600">
         <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-          <input id="soloConSalario" type="checkbox" class="rounded bg-slate-900 border-slate-700 text-sky-500" />
+          <input id="soloConSalario" type="checkbox" class="rounded bg-white border-slate-300 text-sky-500" />
           <span>Mostrar solo vacantes con banda salarial publicada</span>
         </label>
-        <span id="contadorResultados" class="font-semibold text-slate-300">Mostrando 52 de 52 vacantes</span>
+        <span id="contadorResultados" class="font-semibold text-slate-700">Mostrando 52 de 52 vacantes</span>
       </div>
     </section>
 
@@ -150,7 +151,7 @@
     <section id="gridVacantes" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
   </main>
 
-  <footer class="border-t border-slate-800 bg-[#070a12] py-5 px-4 text-xs text-slate-400">
+  <footer class="border-t border-slate-200 bg-white py-5 px-4 text-xs text-slate-600">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <span>Base de datos personal de búsqueda ejecutiva · Actualizada 1 dic 2026 · Enlaces, estados y notas guardados en tu navegador.</span>
       <span>Fuentes: LinkedIn, Konzerta, Computrabajo, Hiring Room, Michael Page, Indeed, Glassdoor, Wellfound, We Work Remotely, FlexJobs, portales corporativos.</span>
@@ -316,7 +317,7 @@
 
         const grid = document.getElementById('gridVacantes');
         if (!filtradas.length) {
-          grid.innerHTML = '<div class="md:col-span-2 xl:col-span-3 card-panel rounded-2xl p-8 text-center text-sm text-slate-400">No se encontraron vacantes con los filtros seleccionados.</div>';
+          grid.innerHTML = '<div class="md:col-span-2 xl:col-span-3 card-panel rounded-2xl p-8 text-center text-sm text-slate-600">No se encontraron vacantes con los filtros seleccionados.</div>';
           return;
         }
 
@@ -325,19 +326,19 @@
           const urls = generarUrlsVacante(v, info.customUrl);
 
           const badgePais = v.pais === 'Panamá'
-            ? 'bg-sky-950 text-sky-300 border-sky-700/50'
-            : 'bg-emerald-950 text-emerald-300 border-emerald-700/50';
+            ? 'bg-sky-50 text-sky-800 border-sky-200'
+            : 'bg-emerald-50 text-emerald-800 border-emerald-200';
 
           const badgeEstadoColors = {
-            'Pendiente': 'bg-slate-800 text-slate-200 border-slate-600',
-            'Aplicada': 'bg-amber-950 text-amber-300 border-amber-600/60',
-            'Entrevista': 'bg-emerald-950 text-emerald-300 border-emerald-600/60',
-            'Descartada': 'bg-rose-950 text-rose-300 border-rose-700/60'
+            'Pendiente': 'bg-slate-100 text-slate-800 border-slate-300',
+            'Aplicada': 'bg-amber-50 text-amber-900 border-amber-300',
+            'Entrevista': 'bg-emerald-50 text-emerald-900 border-emerald-300',
+            'Descartada': 'bg-rose-50 text-rose-800 border-rose-300'
           };
 
           const salarioHighlight = tieneSalarioReal(v)
-            ? 'text-emerald-300 font-bold'
-            : 'text-slate-400';
+            ? 'text-emerald-700 font-bold'
+            : 'text-slate-600';
 
           return `
             <article class="card-panel rounded-2xl p-5 flex flex-col justify-between gap-4 transition ${info.estado === 'Descartada' ? 'opacity-60' : ''}">
@@ -345,51 +346,51 @@
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-[10px] font-extrabold px-2 py-0.5 rounded border ${badgePais}">${v.pais} · ${v.id}</span>
-                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${v.modalidad}</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">${v.modalidad}</span>
                   </div>
-                  <button type="button" data-fav="${v.id}" title="Marcar como prioritaria" class="btn-fav text-lg leading-none px-1.5 py-0.5 rounded hover:bg-slate-800 transition">
+                  <button type="button" data-fav="${v.id}" title="Marcar como prioritaria" class="btn-fav text-lg leading-none px-1.5 py-0.5 rounded hover:bg-slate-100 transition">
                     ${info.favorita ? '⭐' : '☆'}
                   </button>
                 </div>
 
                 <div>
-                  <h2 class="font-extrabold text-base text-white leading-snug">${v.puesto}</h2>
-                  <p class="text-xs font-bold text-sky-400 mt-0.5">${v.empresa}</p>
+                  <h2 class="font-extrabold text-base text-slate-900 leading-snug">${v.puesto}</h2>
+                  <p class="text-xs font-bold text-sky-700 mt-0.5">${v.empresa}</p>
                 </div>
 
-                <div class="text-xs space-y-1 text-slate-300 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                  <div><strong class="text-slate-400">Ubicación:</strong> ${v.ubicacion}</div>
-                  <div><strong class="text-slate-400">Plataforma:</strong> ${v.plataforma} · <span class="text-slate-400">${v.seniority}</span></div>
-                  <div><strong class="text-slate-400">Compensación:</strong> <span class="${salarioHighlight}">${v.salario}</span></div>
-                  <div><strong class="text-slate-400">Estado portal:</strong> <span class="text-emerald-400/90">${v.estado}</span></div>
+                <div class="text-xs space-y-1 text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <div><strong class="text-slate-600">Ubicación:</strong> ${v.ubicacion}</div>
+                  <div><strong class="text-slate-600">Plataforma:</strong> ${v.plataforma} · <span class="text-slate-600">${v.seniority}</span></div>
+                  <div><strong class="text-slate-600">Compensación:</strong> <span class="${salarioHighlight}">${v.salario}</span></div>
+                  <div><strong class="text-slate-600">Estado portal:</strong> <span class="text-emerald-700 font-medium">${v.estado}</span></div>
                 </div>
 
-                <p class="text-xs text-slate-300/90 leading-relaxed">${v.relevancia}</p>
+                <p class="text-xs text-slate-700 leading-relaxed">${v.relevancia}</p>
 
                 <!-- Bloque de enlace visible y accionable -->
-                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 space-y-2 text-[11px]">
+                <div class="bg-slate-50/90 border border-slate-200 rounded-xl p-2.5 space-y-2 text-[11px]">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="font-bold text-slate-400 uppercase tracking-wider text-[10px]">🔗 Enlace directo / búsqueda:</span>
-                    <button type="button" data-copy="${urls.activaUrl}" class="btn-copy text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 transition">
+                    <span class="font-bold text-slate-600 uppercase tracking-wider text-[10px]">🔗 Enlace directo / búsqueda:</span>
+                    <button type="button" data-copy="${urls.activaUrl}" class="btn-copy text-[10px] font-bold px-2 py-0.5 rounded bg-white hover:bg-slate-100 text-sky-700 border border-slate-300 transition">
                       Copiar URL
                     </button>
                   </div>
-                  <a href="${urls.activaUrl}" target="_blank" rel="noopener noreferrer" class="block text-sky-400 hover:text-sky-300 underline break-all font-mono text-[11px] leading-snug">
+                  <a href="${urls.activaUrl}" target="_blank" rel="noopener noreferrer" class="block text-sky-700 hover:text-sky-800 underline break-all font-mono text-[11px] leading-snug">
                     ${urls.activaUrl}
                   </a>
                   <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <a href="${urls.activaUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold transition">
+                    <a href="${urls.activaUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold transition">
                       Abrir en ${v.plataforma.split('/')[0].trim()} ↗
                     </a>
-                    <a href="${urls.googleUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700 transition">
+                    <a href="${urls.googleUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-semibold border border-slate-300 transition">
                       Respaldo Google ↗
                     </a>
                   </div>
-                  <input type="url" data-url="${v.id}" value="${(info.customUrl || '').replace(/"/g, '&quot;')}" placeholder="Pega aquí la URL exacta si ya la abriste (https://...)..." class="inp-url w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 placeholder:text-slate-500 text-[11px] focus:outline-none focus:border-sky-500" />
+                  <input type="url" data-url="${v.id}" value="${(info.customUrl || '').replace(/"/g, '&quot;')}" placeholder="Pega aquí la URL exacta si ya la abriste (https://...)..." class="inp-url w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 placeholder:text-slate-400 text-[11px] focus:outline-none focus:border-sky-500" />
                 </div>
               </div>
 
-              <div class="space-y-2 pt-2 border-t border-slate-800 text-xs">
+              <div class="space-y-2 pt-2 border-t border-slate-200 text-xs">
                 <select data-estado="${v.id}" aria-label="Estado de postulación" class="sel-estado w-full px-2.5 py-2 rounded-xl border font-bold text-xs ${badgeEstadoColors[info.estado] || badgeEstadoColors['Pendiente']}">
                   <option value="Pendiente" ${info.estado === 'Pendiente' ? 'selected' : ''}>Estado: Pendiente</option>
                   <option value="Aplicada" ${info.estado === 'Aplicada' ? 'selected' : ''}>📤 Aplicada</option>
@@ -397,7 +398,7 @@
                   <option value="Descartada" ${info.estado === 'Descartada' ? 'selected' : ''}>Descartada</option>
                 </select>
 
-                <input type="text" data-nota="${v.id}" value="${info.nota.replace(/"/g, '&quot;')}" placeholder="Nota personal (ej. contacto, fecha envío, CV adaptado)..." class="inp-nota w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-sky-500" />
+                <input type="text" data-nota="${v.id}" value="${info.nota.replace(/"/g, '&quot;')}" placeholder="Nota personal (ej. contacto, fecha envío, CV adaptado)..." class="inp-nota w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-sky-500" />
               </div>
             </article>
           `;
